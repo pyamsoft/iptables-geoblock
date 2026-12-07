@@ -350,8 +350,8 @@ __read_rules() {
   for _read_rules__conf in "${CONFIG_DIR}"/*."${_read_rules__suffix}"; do
     set -f
 
-    if [ ! -e "${_read_rules__conf}" ]; then
-      break
+    if [ ! -e "${_read_rules__conf}" ] && [ ! -L "${_read_rules__conf}" ]; then
+      continue
     fi
 
     _read_rules__lineno=0
