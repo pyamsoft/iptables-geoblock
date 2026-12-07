@@ -347,9 +347,10 @@ __read_rules() {
   _read_rules__status=0
 
   set +f
-  for _read_rules__conf in "${CONFIG_DIR}"/*."${_read_rules__suffix}"; do
-    set -f
+  set -- "${CONFIG_DIR}"/*."${_read_rules__suffix}"
+  set -f
 
+  for _read_rules__conf in "$@"; do
     if [ ! -e "${_read_rules__conf}" ] && [ ! -L "${_read_rules__conf}" ]; then
       continue
     fi
@@ -375,7 +376,6 @@ __read_rules() {
 $(tr -d '\r' <"${_read_rules__conf}")
 EOF
   done
-  set -f
 
   unset _read_rules__kind
   unset _read_rules__suffix

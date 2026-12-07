@@ -122,18 +122,17 @@ _build() {
     return 1
   }
 
-  for _build__built in "${_build__staging}"/*.iv4; do
-    if [ ! -e "${_build__built}" ]; then
-      _elog 'xt_geoip_build did not produce any database files.'
-      unset _build__staging
-      unset _build__built
-      return 1
-    fi
-    break
-  done
+  set +f
+  set -- "${_build__staging}"/*.iv4
+  set -f
+
+  if [ ! -e "$1" ]; then
+    _elog 'xt_geoip_build did not produce any database files.'
+    unset _build__staging
+    return 1
+  fi
 
   unset _build__staging
-  unset _build__built
   return 0
 }
 
@@ -141,7 +140,11 @@ _build() {
 _install() {
   _install__staging="$1"
 
-  for _install__old in "${GEOIP_DIR}"/*.iv4 "${GEOIP_DIR}"/*.iv6; do
+  set +f
+  set -- "${GEOIP_DIR}"/*.iv4 "${GEOIP_DIR}"/*.iv6
+  set -f
+
+  for _install__old in "$@"; do
     if [ -e "${_install__old}" ] && [ ! -e "${_install__staging}/${_install__old##*/}" ]; then
       _log 'Remove stale %s' "${_install__old}"
       rm -f "${_install__old}" || {
@@ -154,7 +157,11 @@ _install() {
   done
   unset _install__old
 
-  for _install__new in "${_install__staging}"/*.iv4 "${_install__staging}"/*.iv6; do
+  set +f
+  set -- "${_install__staging}"/*.iv4 "${_install__staging}"/*.iv6
+  set -f
+
+  for _install__new in "$@"; do
     if [ -e "${_install__new}" ]; then
       chmod 644 "${_install__new}" || {
         _elog 'Failed to set permissions on %s' "${_install__new}"
@@ -177,33 +184,33 @@ _install() {
   return 0
 }
 
-# xt_geoip reads the database when a rule is loaded, so running rules must be re-applied
-_reload_rules() {
+# xt_geoip reuses country data already held by loaded rules, so rules must be cleared and re-applied
+_restart_rules() {
   if ! command -v systemctl >/dev/null 2>&1; then
-    _log 'Re-run "iptables-geoblock <4|6> apply" to load the new database.'
+    _log 'Re-run "iptables-geoblock <4|6> clear" then "iptables-geoblock <4|6> apply" to load the new database.'
     return 0
   fi
 
-  _reload_rules__status=0
-  for _reload_rules__family in 4 6; do
-    _reload_rules__unit="iptables-geoblock@${_reload_rules__family}.service"
-    if systemctl --quiet is-active "${_reload_rules__unit}" || systemctl --quiet is-enabled "${_reload_rules__unit}"; then
-      _log 'Reload %s' "${_reload_rules__unit}"
-      systemctl reload-or-restart "${_reload_rules__unit}" || {
-        _elog 'Failed to reload %s' "${_reload_rules__unit}"
-        _reload_rules__status=1
+  _restart_rules__status=0
+  for _restart_rules__family in 4 6; do
+    _restart_rules__unit="iptables-geoblock@${_restart_rules__family}.service"
+    if systemctl --quiet is-active "${_restart_rules__unit}" || systemctl --quiet is-enabled "${_restart_rules__unit}"; then
+      _log 'Restart %s' "${_restart_rules__unit}"
+      systemctl restart "${_restart_rules__unit}" || {
+        _elog 'Failed to restart %s' "${_restart_rules__unit}"
+        _restart_rules__status=1
       }
     fi
   done
-  unset _reload_rules__family
-  unset _reload_rules__unit
+  unset _restart_rules__family
+  unset _restart_rules__unit
 
-  if [ "${_reload_rules__status}" -ne 0 ]; then
-    unset _reload_rules__status
+  if [ "${_restart_rules__status}" -ne 0 ]; then
+    unset _restart_rules__status
     return 1
   fi
 
-  unset _reload_rules__status
+  unset _restart_rules__status
   return 0
 }
 
@@ -248,7 +255,7 @@ main() {
 
   _log 'GeoIP database is updated in %s' "${GEOIP_DIR}"
 
-  _reload_rules || return 1
+  _restart_rules || return 1
   return 0
 }
 
