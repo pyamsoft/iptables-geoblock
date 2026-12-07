@@ -369,6 +369,17 @@ EOF
   [ "$(gb_ns iptables -S)" = "${_before}" ]
 }
 
+@test "dangling config symlink fails instead of skipping later files" {
+  ln -s "${CONFIG_DIR}/missing" "${CONFIG_DIR}/a.block.4"
+  printf -- '203.0.113.7\n' >"${CONFIG_DIR}/b.block.4"
+
+  run --separate-stderr gb_ns "${SCRIPT}" 4 apply
+
+  [ "${status}" -eq 3 ]
+  [[ "${stderr}" == *"a.block.4:0: cannot read file"* ]]
+  run ! gb_ns iptables -S IPTABLES_GEOBLOCK
+}
+
 @test "failed restore leaves existing rules unchanged" {
   printf -- '10.0.0.1\n' >"${CONFIG_DIR}/lan.allow.4"
   run gb_ns "${SCRIPT}" 4 apply
