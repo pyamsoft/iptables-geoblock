@@ -446,14 +446,18 @@ _ruleset() {
 -A ${_CHAIN_NAME} -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
 -A ${_CHAIN_NAME} -i lo -j RETURN"
 
-  # DHCPv6 and Neighbor Discovery REQUIRE that certain traffic be ALLOWED
+  # DHCPv6, Neighbor Discovery and MLD REQUIRE that certain traffic be ALLOWED
   if [ "${__FAMILY}" = "6" ]; then
     _ruleset__payload="${_ruleset__payload}
 -A ${_CHAIN_NAME} -s fe80::/10 -p udp --sport 547 --dport 546 -j RETURN
 -A ${_CHAIN_NAME} -p ipv6-icmp --icmpv6-type 135 -j RETURN
 -A ${_CHAIN_NAME} -p ipv6-icmp --icmpv6-type 136 -j RETURN
 -A ${_CHAIN_NAME} -s fe80::/10 -p ipv6-icmp --icmpv6-type 134 -j RETURN
--A ${_CHAIN_NAME} -s fe80::/10 -p ipv6-icmp --icmpv6-type 137 -j RETURN"
+-A ${_CHAIN_NAME} -s fe80::/10 -p ipv6-icmp --icmpv6-type 137 -j RETURN
+-A ${_CHAIN_NAME} -s fe80::/10 -p ipv6-icmp --icmpv6-type 130 -j RETURN
+-A ${_CHAIN_NAME} -s fe80::/10 -p ipv6-icmp --icmpv6-type 131 -j RETURN
+-A ${_CHAIN_NAME} -s fe80::/10 -p ipv6-icmp --icmpv6-type 132 -j RETURN
+-A ${_CHAIN_NAME} -s fe80::/10 -p ipv6-icmp --icmpv6-type 143 -j RETURN"
   fi
 
   for _ruleset__section in "${_ruleset__allow}" "${_ruleset__block}" "${_ruleset__countries}"; do
