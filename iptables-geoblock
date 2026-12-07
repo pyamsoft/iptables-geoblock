@@ -25,7 +25,8 @@ readonly _CHAIN_NAME="IPTABLES_GEOBLOCK"
 readonly _LOGDROP_CHAIN="${_CHAIN_NAME}-LOGDROP"
 
 readonly CONFIG_DIR="${CONFIG_DIR:-/etc/iptables-geoblock}"
-readonly GEOIP_DIR="${GEOIP_DIR:-/usr/share/xt_geoip}"
+# Override exists only for tests: the iptables geoip match always loads from /usr/share/xt_geoip
+readonly GEOIP_DIR="${__TEST__GEOIP_DIR:-/usr/share/xt_geoip}"
 
 set -f
 
