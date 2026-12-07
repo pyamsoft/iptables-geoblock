@@ -130,7 +130,11 @@ gb_geoblock_rules() {
           '-p ipv6-icmp --icmpv6-type 135 -j RETURN' \
           '-p ipv6-icmp --icmpv6-type 136 -j RETURN' \
           '-s fe80::/10 -p ipv6-icmp --icmpv6-type 134 -j RETURN' \
-          '-s fe80::/10 -p ipv6-icmp --icmpv6-type 137 -j RETURN'
+          '-s fe80::/10 -p ipv6-icmp --icmpv6-type 137 -j RETURN' \
+          '-s fe80::/10 -p ipv6-icmp --icmpv6-type 130 -j RETURN' \
+          '-s fe80::/10 -p ipv6-icmp --icmpv6-type 131 -j RETURN' \
+          '-s fe80::/10 -p ipv6-icmp --icmpv6-type 132 -j RETURN' \
+          '-s fe80::/10 -p ipv6-icmp --icmpv6-type 143 -j RETURN'
       fi
     } | gb_expect "$1"
   )"

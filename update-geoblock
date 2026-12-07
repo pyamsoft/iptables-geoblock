@@ -21,7 +21,10 @@
 readonly PROGRAM="update-geoblock"
 
 readonly XTABLES_ADDONS_DIR="${XTABLES_ADDONS_DIR:-/usr/libexec/xtables-addons}"
-readonly GEOIP_DIR="${GEOIP_DIR:-/usr/share/xt_geoip}"
+# Override exists only for tests: the iptables geoip match always loads from /usr/share/xt_geoip
+readonly GEOIP_DIR="${__TEST__GEOIP_DIR:-/usr/share/xt_geoip}"
+
+set -f
 
 # Global: temporary download directory, removed by _cleanup on exit or signal
 __workdir=""

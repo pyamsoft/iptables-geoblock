@@ -22,7 +22,8 @@ setup() {
   export CONFIG_DIR="${BATS_TEST_TMPDIR}/config"
   mkdir -p "${CONFIG_DIR}"
 
-  export GEOIP_DIR="${BATS_TEST_TMPDIR}/xt_geoip"
+  export __TEST__GEOIP_DIR="${BATS_TEST_TMPDIR}/xt_geoip"
+  GEOIP_DIR="${__TEST__GEOIP_DIR}"
   mkdir -p "${GEOIP_DIR}"
   for _cc in US CA DE; do
     gb_add_geoip "${_cc}"
@@ -159,7 +160,7 @@ EOF
   )" ]
 }
 
-@test "apply IPv6 installs DHCPv6 and NDP rules and ignores IPv4 config" {
+@test "apply IPv6 installs DHCPv6, NDP and MLD rules and ignores IPv4 config" {
   printf -- '2001:db8::/32\n' >"${CONFIG_DIR}/lan.allow.6"
   printf -- '2001:db8:bad::/48\n' >"${CONFIG_DIR}/bad.block.6"
   printf -- '10.0.0.0/8\n' >"${CONFIG_DIR}/ignored.allow.4"
@@ -179,6 +180,10 @@ EOF
 -p ipv6-icmp --icmpv6-type 136 -j RETURN
 -s fe80::/10 -p ipv6-icmp --icmpv6-type 134 -j RETURN
 -s fe80::/10 -p ipv6-icmp --icmpv6-type 137 -j RETURN
+-s fe80::/10 -p ipv6-icmp --icmpv6-type 130 -j RETURN
+-s fe80::/10 -p ipv6-icmp --icmpv6-type 131 -j RETURN
+-s fe80::/10 -p ipv6-icmp --icmpv6-type 132 -j RETURN
+-s fe80::/10 -p ipv6-icmp --icmpv6-type 143 -j RETURN
 -s 2001:db8::/32 -j RETURN
 -s 2001:db8:bad::/48 -j IPTABLES_GEOBLOCK-LOGDROP
 -m geoip --src-cc US -j RETURN

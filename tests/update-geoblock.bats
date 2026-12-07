@@ -21,7 +21,8 @@ setup() {
   PATH="${STUBS}:${PATH}"
 
   export XTABLES_ADDONS_DIR="${BATS_TEST_TMPDIR}/xtables-addons"
-  export GEOIP_DIR="${BATS_TEST_TMPDIR}/share/xt_geoip"
+  export __TEST__GEOIP_DIR="${BATS_TEST_TMPDIR}/share/xt_geoip"
+  GEOIP_DIR="${__TEST__GEOIP_DIR}"
   export CALLS="${BATS_TEST_TMPDIR}/calls"
   mkdir -p "${XTABLES_ADDONS_DIR}"
 
